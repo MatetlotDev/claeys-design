@@ -1,0 +1,188 @@
+---
+import Base from "../layouts/Base.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import ContactCTA from "../components/ContactCTA.astro";
+import { capabilities, process, site } from "../data/site";
+
+const bookHref = `mailto:${site.email}?subject=${encodeURIComponent(
+  "Two free hours — project discussion",
+)}`;
+const deliverables = [
+  "A clear, honest read on your idea",
+  "First sketch directions",
+  "Early tests & a rough prototype path",
+  "A scoped plan for what comes next",
+];
+---
+
+<Base
+  title={`Services — ${site.name}`}
+  description="Industrial design from strategy to production. Start with two free hours to discuss your project and move into first tests and prototypes."
+>
+  <SiteHeader />
+
+  <main id="main">
+    <!-- ===== HERO ===== -->
+    <section id="hero" class="container-x pb-[8vh] pt-[24vh]">
+      <p class="eyebrow" data-fade>Services</p>
+      <h1
+        class="mt-8 font-700 tracking-[-0.03em]"
+        style="font-size:var(--text-h1)"
+      >
+        <span class="reveal-line"><span>Industrial design,</span></span>
+        <span class="reveal-line"><span>end to end.</span></span>
+      </h1>
+      <p
+        class="mt-10 max-w-2xl font-serif leading-[1.1]"
+        style="font-size:clamp(1.4rem,2.6vw,2.4rem)"
+        data-fade
+      >
+        One studio to take a product from a first conversation all the way to
+        something you can manufacture — strategy, design, engineering and brand.
+      </p>
+    </section>
+
+    <!-- ===== FREE OFFER ===== -->
+    <section class="bg-ink py-[13vh] text-paper">
+      <div class="container-x grid items-center gap-12 md:grid-cols-12">
+        <div class="md:col-span-5">
+          <p class="eyebrow" style="color:var(--color-paper)" data-fade>
+            No commitment — start here
+          </p>
+          <p
+            class="mt-6 font-display font-700 leading-[0.85] tracking-[-0.04em]"
+            style="font-size:clamp(5rem,15vw,13rem)"
+            data-fade
+          >
+            2<span class="align-top text-[0.34em]">HRS</span>
+          </p>
+        </div>
+
+        <div class="md:col-span-6 md:col-start-7">
+          <p
+            class="font-serif leading-[1.08]"
+            style="font-size:clamp(1.7rem,3vw,2.8rem)"
+          >
+            <span class="reveal-line"><span>Start with two</span></span>
+            <span class="reveal-line"><span class="italic">free hours.</span></span>
+          </p>
+          <p class="mt-7 max-w-md text-paper/70" data-fade>
+            Bring us your idea. In one focused, two-hour session we pressure-test
+            it together, sketch real directions, and move straight into first
+            tests and early prototypes — no invoice, no obligation.
+          </p>
+          <a
+            href={bookHref}
+            data-cursor="Book"
+            data-magnetic="0.3"
+            class="mt-9 inline-flex items-center gap-3 rounded-full bg-paper px-7 py-4 font-mono text-[0.72rem] uppercase tracking-[0.16em] text-ink"
+          >
+            Book your 2 free hours
+            <span>→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CAPABILITIES ===== -->
+    <section class="container-x py-[13vh]">
+      <div class="mb-12 grid gap-6 md:grid-cols-12 md:items-end">
+        <p class="eyebrow md:col-span-3" data-fade>What we do</p>
+        <h2
+          class="font-display font-700 tracking-[-0.03em] md:col-span-9"
+          style="font-size:var(--text-h2)"
+          data-fade
+        >
+          From brief to finished product.
+        </h2>
+      </div>
+
+      <ul class="border-t border-line">
+        {
+          capabilities.map((cap) => (
+            <li
+              class="group grid gap-4 border-b border-line py-8 transition-colors duration-500 hover:bg-paper-dim/50 lg:grid-cols-12 lg:items-baseline lg:gap-8 lg:px-4"
+              data-fade
+            >
+              <span class="font-mono text-xs text-muted lg:col-span-1">{cap.no}</span>
+              <h3 class="font-display text-3xl font-700 tracking-tight lg:col-span-3 lg:text-4xl">
+                {cap.title}
+              </h3>
+              <p class="max-w-prose text-muted lg:col-span-5">{cap.text}</p>
+              <div class="flex flex-wrap gap-2 lg:col-span-3 lg:justify-end">
+                {cap.tags.map((t) => (
+                  <span class="rounded-full border border-line px-3 py-1 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-muted">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- ===== PROCESS ===== -->
+    <section class="container-x pb-[13vh]">
+      <div class="mb-12 grid gap-6 md:grid-cols-12 md:items-end">
+        <p class="eyebrow md:col-span-3" data-fade>How we work</p>
+        <h2
+          class="font-display font-700 tracking-[-0.03em] md:col-span-9"
+          style="font-size:var(--text-h2)"
+          data-fade
+        >
+          A process you can see.
+        </h2>
+      </div>
+
+      <ol class="grid grid-cols-2 gap-px overflow-hidden border border-line bg-line sm:grid-cols-4">
+        {
+          process.map((step, i) => (
+            <li
+              class="group relative bg-paper p-5 transition-colors duration-500 hover:bg-paper-dim md:p-7"
+              data-fade
+            >
+              <span class="font-mono text-[0.7rem] text-muted">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <p class="mt-8 font-display text-xl font-700 tracking-tight md:mt-12 md:text-2xl">
+                {step}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <!-- ===== WHAT YOU GET ===== -->
+    <section class="container-x pb-[14vh]">
+      <div class="grid gap-10 md:grid-cols-12">
+        <p class="eyebrow md:col-span-3" data-fade>After two hours</p>
+        <ul class="md:col-span-9">
+          {
+            deliverables.map((d, i) => (
+              <li
+                class="flex items-baseline gap-6 border-b border-line py-6 font-display text-2xl font-500 tracking-[-0.02em] md:text-3xl"
+                data-fade
+              >
+                <span class="font-mono text-xs text-muted">
+                  0{i + 1}
+                </span>
+                {d}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <ContactCTA
+      kicker="Ready when you are"
+      heading="Book your two free hours — we'll bring the sketches."
+      marqueeText="Two free hours to start"
+    />
+  </main>
+
+  <SiteFooter />
+</Base>

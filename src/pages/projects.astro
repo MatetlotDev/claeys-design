@@ -1,0 +1,112 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import ContactCTA from "../components/ContactCTA.astro";
+import { projects, site } from "../data/site";
+
+const aspects = ["aspect-[4/3]", "aspect-[16/11]", "aspect-[5/4]"];
+---
+
+<Base
+  title={`Projects — ${site.name}`}
+  description="Selected industrial design projects by Claeys Design — products, vehicles and objects taken from first sketch to finished design."
+>
+  <SiteHeader />
+
+  <main id="main">
+    <!-- ===== HERO ===== -->
+    <section id="hero" class="container-x pb-[8vh] pt-[24vh]">
+      <div class="flex items-center justify-between">
+        <p class="eyebrow" data-fade>Projects</p>
+        <p class="eyebrow" data-fade>2021 — 2026</p>
+      </div>
+      <h1
+        class="mt-8 font-700 tracking-[-0.03em]"
+        style="font-size:var(--text-h1)"
+      >
+        <span class="reveal-line"><span>Selected</span></span>
+        <span class="reveal-line"><span>Work.</span></span>
+      </h1>
+      <p
+        class="mt-10 max-w-2xl font-serif leading-[1.1]"
+        style="font-size:clamp(1.4rem,2.6vw,2.4rem)"
+        data-fade
+      >
+        Products, vehicles and objects — each one taken from first sketch to a
+        finished, manufacturable design.
+      </p>
+    </section>
+
+    <!-- ===== INDEX ===== -->
+    <section class="container-x pb-[6vh]">
+      <div class="flex flex-col gap-[14vh]">
+        {
+          projects.map((p, i) => {
+            const right = i % 2 === 1;
+            return (
+              <a
+                href={p.href}
+                target="_blank"
+                rel="noopener"
+                data-cursor="View"
+                class="gallery-item group grid grid-cols-12 items-center gap-y-6 md:gap-x-12"
+              >
+                <div
+                  class:list={[
+                    "col-span-12 md:col-span-8",
+                    right ? "md:order-2 md:col-start-5" : "md:order-1",
+                  ]}
+                >
+                  <div class={`gallery-media reveal-clip ${aspects[i % aspects.length]}`}>
+                    <div class="absolute inset-0" data-zoom>
+                      <Image
+                        src={p.image}
+                        alt={`${p.name} — ${p.category}`}
+                        widths={[480, 800, 1200, 1600]}
+                        sizes="(max-width: 768px) 100vw, 66vw"
+                        class="h-full w-full object-cover"
+                        loading={i < 2 ? "eager" : "lazy"}
+                      />
+                    </div>
+                    <span class="gallery-veil" />
+                  </div>
+                </div>
+
+                <div
+                  class:list={[
+                    "col-span-12 md:col-span-4",
+                    right ? "md:order-1 md:col-start-1 md:row-start-1" : "md:order-2",
+                  ]}
+                >
+                  <span class="font-mono text-xs text-muted">{p.index}</span>
+                  <h2
+                    class="mt-3 font-display font-700 leading-[0.95] tracking-[-0.03em]"
+                    style="font-size:clamp(2rem,3vw,3.2rem)"
+                  >
+                    {p.name}
+                  </h2>
+                  <p class="mt-3 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-muted">
+                    {p.category} · {p.year}
+                  </p>
+                  <p class="mt-5 max-w-sm text-muted">{p.blurb}</p>
+                  <span class="mt-6 inline-flex items-center gap-2 font-mono text-[0.72rem] uppercase tracking-[0.16em]">
+                    <span class="line-link">View project</span>
+                    <span class="transition-transform duration-500 group-hover:translate-x-1">
+                      ↗
+                    </span>
+                  </span>
+                </div>
+              </a>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <ContactCTA kicker="Start a project" marqueeText="Let's make something" />
+  </main>
+
+  <SiteFooter />
+</Base>

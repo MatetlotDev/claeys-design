@@ -1,0 +1,1 @@
+import{g as r}from"./index.CzGW6FVa.js";import{S as t}from"./ScrollTrigger.DNECHiyU.js";r.registerPlugin(t);const o=window.matchMedia("(prefers-reduced-motion: reduce)").matches,e=document.getElementById("brand-mark");e&&(o?r.set(e,{scale:.4,opacity:.4}):r.to(e,{scale:.34,opacity:.32,ease:"none",scrollTrigger:{trigger:"#hero",start:"top top",end:"bottom top",scrub:!0}}));

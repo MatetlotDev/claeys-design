@@ -1,0 +1,316 @@
+---
+import "@fontsource-variable/archivo";
+import "@fontsource-variable/inter";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource/space-mono/400.css";
+import "../styles/global.css";
+import { site } from "../data/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  showPreloader?: boolean;
+}
+const {
+  title = `${site.name} — Industrial Design Studio`,
+  description = site.tagline,
+  showPreloader = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0b0b" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <script is:inline>
+      // Pre-hide animated content before the module script runs (motion only).
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        var h = document.documentElement;
+        h.classList.add("has-js");
+        // failsafe: if the bundle never runs, reveal everything after 5s
+        setTimeout(function () {
+          if (!window.__revealed) h.classList.remove("has-js");
+        }, 5000);
+      }
+    </script>
+  </head>
+  <body>
+    {
+      showPreloader && (
+        <div class="preloader" id="preloader" aria-hidden="true">
+          <div class="preloader__count" id="preloader-count">0</div>
+        </div>
+      )
+    }
+
+    <div class="cursor" id="cursor" aria-hidden="true">
+      <div class="cursor__dot"></div>
+      <div class="cursor__label" id="cursor-label"></div>
+    </div>
+
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[10001] focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+      >Skip to content</a
+    >
+
+    <!-- Demo notice -->
+    <div class="demo-banner" id="demo-banner" role="status">
+      <svg
+        class="demo-banner__dot"
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M12 3 1.5 21h21L12 3Z"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"></path>
+        <path
+          d="M12 10v4"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"></path>
+        <circle cx="12" cy="17.5" r="1.1" fill="currentColor"></circle>
+      </svg>
+      <span class="demo-banner__text">This is a demo site — not real data</span>
+      <button
+        class="demo-banner__close"
+        id="demo-banner-close"
+        type="button"
+        aria-label="Dismiss notice"
+        data-cursor="Close"
+      >
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path
+            d="M1 1l10 10M11 1L1 11"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </div>
+
+    <script>
+      const banner = document.getElementById("demo-banner");
+      if (banner) {
+        if (sessionStorage.getItem("demoBannerDismissed") === "1") {
+          banner.remove();
+        } else {
+          document
+            .getElementById("demo-banner-close")
+            ?.addEventListener("click", () => {
+              banner.classList.add("is-hidden");
+              sessionStorage.setItem("demoBannerDismissed", "1");
+              setTimeout(() => banner.remove(), 500);
+            });
+        }
+      }
+    </script>
+
+    <slot />
+
+    <script>
+      import gsap from "gsap";
+      import { ScrollTrigger } from "gsap/ScrollTrigger";
+      import Lenis from "lenis";
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const fine = window.matchMedia("(pointer: fine)").matches;
+      const preloader = document.getElementById("preloader");
+
+      const animateIn = (
+        el: Element,
+        tl?: gsap.core.Timeline,
+        pos?: gsap.Position,
+      ) => {
+        const ctx = tl ?? gsap;
+        if (el.classList.contains("reveal-line")) {
+          ctx.to(
+            [...el.children],
+            { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.08 },
+            pos,
+          );
+        } else {
+          ctx.to(el, { opacity: 1, y: 0, duration: 1, ease: "expo.out" }, pos);
+        }
+      };
+
+      if (reduce) {
+        preloader?.remove();
+      } else {
+        (window as any).__revealed = true;
+        document.documentElement.classList.add("cursor-ready");
+
+        gsap.set("[data-fade]", { opacity: 0, y: 40 });
+        gsap.set(".reveal-line > *", { yPercent: 110 });
+
+        const lenis = new Lenis({
+          duration: 1.15,
+          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+        });
+        lenis.stop();
+        lenis.on("scroll", ScrollTrigger.update);
+        gsap.ticker.add((time) => lenis.raf(time * 1000));
+        gsap.ticker.lagSmoothing(0);
+
+        document
+          .querySelectorAll<HTMLAnchorElement>('a[href^="#"]')
+          .forEach((a) => {
+            a.addEventListener("click", (e) => {
+              const id = a.getAttribute("href");
+              if (!id || id === "#") return;
+              const target = document.querySelector(id);
+              if (target) {
+                e.preventDefault();
+                lenis.scrollTo(target as HTMLElement, { offset: 0 });
+              }
+            });
+          });
+
+        const setupReveals = () => {
+          gsap.utils
+            .toArray<HTMLElement>("[data-fade], .reveal-line")
+            .forEach((el) => {
+              if (el.closest("#hero")) return;
+              ScrollTrigger.create({
+                trigger: el,
+                start: "top 88%",
+                once: true,
+                onEnter: () => animateIn(el),
+              });
+            });
+
+          gsap.utils.toArray<HTMLElement>(".reveal-clip").forEach((el) => {
+            const zoom = el.querySelector<HTMLElement>("[data-zoom]");
+            gsap.set(el, { clipPath: "inset(0% 0% 100% 0%)" });
+            if (zoom) gsap.set(zoom, { scale: 1.32 });
+            ScrollTrigger.create({
+              trigger: el,
+              start: "top 85%",
+              once: true,
+              onEnter: () => {
+                gsap.to(el, {
+                  clipPath: "inset(0% 0% 0% 0%)",
+                  duration: 1.3,
+                  ease: "expo.out",
+                });
+                if (zoom)
+                  gsap.to(zoom, { scale: 1, duration: 1.5, ease: "expo.out" });
+              },
+            });
+          });
+        };
+
+        const playIntro = () => {
+          const heroEls = gsap.utils.toArray<HTMLElement>(
+            "#hero [data-fade], #hero .reveal-line",
+          );
+          if (!heroEls.length) return;
+          const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+          heroEls.forEach((el, i) => animateIn(el, tl, i === 0 ? 0 : "-=0.9"));
+        };
+
+        if (fine) {
+          const cursor = document.getElementById("cursor")!;
+          const label = document.getElementById("cursor-label")!;
+          const xTo = gsap.quickTo(cursor, "x", { duration: 0.5, ease: "expo.out" });
+          const yTo = gsap.quickTo(cursor, "y", { duration: 0.5, ease: "expo.out" });
+          window.addEventListener("mousemove", (e) => {
+            xTo(e.clientX);
+            yTo(e.clientY);
+          });
+          document
+            .querySelectorAll<HTMLElement>("[data-cursor]")
+            .forEach((el) => {
+              el.addEventListener("mouseenter", () => {
+                cursor.classList.add("is-hover");
+                label.textContent = el.dataset.cursor || "";
+              });
+              el.addEventListener("mouseleave", () => {
+                cursor.classList.remove("is-hover");
+                label.textContent = "";
+              });
+            });
+
+          document
+            .querySelectorAll<HTMLElement>("[data-magnetic]")
+            .forEach((el) => {
+              const strength = parseFloat(el.dataset.magnetic || "0.4");
+              const mx = gsap.quickTo(el, "x", { duration: 0.6, ease: "expo.out" });
+              const my = gsap.quickTo(el, "y", { duration: 0.6, ease: "expo.out" });
+              el.addEventListener("mousemove", (e) => {
+                const r = el.getBoundingClientRect();
+                mx((e.clientX - (r.left + r.width / 2)) * strength);
+                my((e.clientY - (r.top + r.height / 2)) * strength);
+              });
+              el.addEventListener("mouseleave", () => {
+                mx(0);
+                my(0);
+              });
+            });
+        }
+
+        const start = () => {
+          document.body.style.overflow = "";
+          lenis.start();
+          setupReveals();
+          ScrollTrigger.refresh();
+          // signal hero 3D model to play its zoom-out intro
+          window.dispatchEvent(new Event("intro:done"));
+        };
+
+        if (preloader) {
+          const countEl = document.getElementById("preloader-count")!;
+          const counter = { v: 0 };
+          document.body.style.overflow = "hidden";
+
+          const tl = gsap.timeline();
+          tl.to(counter, {
+            v: 100,
+            duration: 1.4,
+            ease: "power2.inOut",
+            onUpdate: () => {
+              countEl.textContent = String(Math.round(counter.v));
+            },
+          })
+            .to(countEl, { y: -40, opacity: 0, duration: 0.5, ease: "power2.in" })
+            .to(
+              preloader,
+              {
+                yPercent: -100,
+                duration: 1,
+                ease: "expo.inOut",
+                onComplete: () => preloader?.remove(),
+              },
+              "-=0.1",
+            )
+            .add(start, "-=0.6")
+            .add(playIntro, "-=0.5");
+        } else {
+          preloader?.remove();
+          start();
+          playIntro();
+        }
+      }
+    </script>
+  </body>
+</html>

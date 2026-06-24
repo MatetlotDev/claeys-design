@@ -1,0 +1,69 @@
+---
+import { Image } from "astro:assets";
+import { projects } from "../data/site";
+
+const aspects = [
+  "aspect-[4/3]",
+  "aspect-[4/5]",
+  "aspect-[16/10]",
+  "aspect-[4/5]",
+  "aspect-[4/3]",
+  "aspect-[16/10]",
+];
+---
+
+<section id="work" class="scroll-mt-24 py-[12vh]">
+  <div class="container-x">
+    <div class="mb-[7vh] flex items-end justify-between">
+      <p class="eyebrow" data-fade>Selected Work</p>
+      <span class="eyebrow" data-fade>{`(${projects.length})`}</span>
+    </div>
+
+    <div class="grid grid-cols-12 gap-y-[11vh]">
+      {
+        projects.map((p, i) => {
+          const right = i % 2 === 1;
+          const col = right
+            ? "md:col-span-6 md:col-start-7"
+            : "md:col-span-7 md:col-start-1";
+          return (
+            <a
+              href={p.href}
+              target="_blank"
+              rel="noopener"
+              data-cursor="View"
+              class={`gallery-item group col-span-12 ${col}`}
+              aria-label={`${p.name} — view project`}
+            >
+              <div class={`gallery-media reveal-clip ${aspects[i % aspects.length]}`}>
+                <div class="absolute inset-0" data-zoom>
+                  <Image
+                    src={p.image}
+                    alt={`${p.name} — ${p.category}`}
+                    widths={[480, 800, 1200, 1600]}
+                    sizes="(max-width: 768px) 100vw, 60vw"
+                    class="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <span class="gallery-veil" />
+              </div>
+
+              <div class="mt-5 flex items-baseline justify-between">
+                <h3
+                  class="font-display font-700 leading-none tracking-[-0.03em]"
+                  style="font-size:clamp(1.8rem,3.4vw,3rem)"
+                >
+                  {p.name}
+                </h3>
+                <span class="shrink-0 pl-4 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-muted">
+                  {p.index} — {p.year}
+                </span>
+              </div>
+            </a>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,194 @@
+---
+// Hero 3D model — hover bike (.glb in /public/models)
+const MODEL_URL = "/models/hover-bike.glb";
+---
+
+<div class="hero-bike" id="hero-bike" aria-hidden="true" data-model={MODEL_URL}></div>
+
+<script>
+  import * as THREE from "three";
+  import gsap from "gsap";
+  import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+  import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+  import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+  import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+
+  const container = document.getElementById("hero-bike");
+  if (container) {
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const url = container.dataset.model!;
+
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+    camera.position.set(0, 0.2, 6);
+
+    // image-based lighting for nice PBR reflections
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(
+      new RoomEnvironment(),
+      0.04,
+    ).texture;
+
+    // key + fill
+    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    key.position.set(3, 5, 4);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.8);
+    fill.position.set(-4, 2, -3);
+    scene.add(fill);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    const sizeRenderer = () => {
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || window.innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    sizeRenderer();
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(sizeRenderer).observe(container);
+    }
+    window.addEventListener("resize", sizeRenderer, { passive: true });
+
+    // pointer (normalized -1..1), eased
+    const pointer = { x: 0, y: 0 };
+    const eased = { x: 0, y: 0 };
+    window.addEventListener(
+      "mousemove",
+      (e) => {
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+      },
+      { passive: true },
+    );
+
+    let model: THREE.Object3D | null = null;
+    let baseY = 0.4; // raised slightly so it sits higher / more centered
+    const clock = new THREE.Clock();
+
+    // ---- zoom-out intro (plays once model + page intro are both ready) ----
+    let camFinalZ = 7;
+    let modelReady = false;
+    let introReady = reduce; // no preloader handshake under reduced motion
+    let introStarted = false;
+
+    const startIntro = () => {
+      if (introStarted || !modelReady || !introReady) return;
+      introStarted = true;
+      if (reduce) {
+        renderer.render(scene, camera);
+      } else {
+        gsap.fromTo(
+          camera.position,
+          { z: camFinalZ * 0.34 },
+          { z: camFinalZ, duration: 1.25, ease: "expo.out" },
+        );
+      }
+    };
+    window.addEventListener("intro:done", () => {
+      introReady = true;
+      startIntro();
+    });
+    // fallback in case the page intro event never fires
+    setTimeout(() => {
+      introReady = true;
+      startIntro();
+    }, 4000);
+
+    const loader = new GLTFLoader();
+    const draco = new DRACOLoader();
+    draco.setDecoderPath(
+      "https://www.gstatic.com/draco/versioned/decoders/1.5.7/",
+    );
+    loader.setDRACOLoader(draco);
+    loader.setMeshoptDecoder(MeshoptDecoder);
+
+    loader.load(
+      url,
+      (gltf) => {
+        model = gltf.scene;
+
+        // center + scale to a consistent world size
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        model.position.sub(center);
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const target = 4.2;
+        model.scale.setScalar(target / maxDim);
+
+        // a confident 3/4 hero angle, raised slightly
+        group.add(model);
+        group.rotation.x = -0.06;
+        group.rotation.y = -0.7;
+        group.position.y = baseY;
+
+        // frame the camera to the scaled model
+        const fitH = target / (2 * Math.tan((camera.fov * Math.PI) / 360));
+        camFinalZ = fitH * 1.15;
+        // start zoomed-in ("very large") when motion is allowed; the intro
+        // dollies the camera back out to camFinalZ
+        camera.position.set(0, 0.25, reduce ? camFinalZ : camFinalZ * 0.34);
+        camera.lookAt(0, 0, 0);
+
+        modelReady = true;
+        startIntro();
+        renderer.render(scene, camera);
+      },
+      undefined,
+      (err) => console.error("[hero-model] failed to load", err),
+    );
+
+    let visible = true;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        ([e]) => (visible = e.isIntersecting),
+        { threshold: 0 },
+      ).observe(container);
+    }
+
+    const render = () => {
+      const t = clock.getElapsedTime();
+      eased.x += (pointer.x - eased.x) * 0.05;
+      eased.y += (pointer.y - eased.y) * 0.05;
+      if (model) {
+        group.rotation.y = -0.7 + eased.x * 0.5 + Math.sin(t * 0.25) * 0.08;
+        group.rotation.x = -0.06 + eased.y * 0.18;
+        group.position.y = baseY + Math.sin(t * 0.8) * 0.06;
+      }
+      renderer.render(scene, camera);
+    };
+
+    if (reduce) {
+      // render a single static frame once the model is in
+      const once = setInterval(() => {
+        if (model) {
+          renderer.render(scene, camera);
+          clearInterval(once);
+        }
+      }, 120);
+    } else {
+      renderer.setAnimationLoop(() => {
+        if (visible) render();
+      });
+    }
+  }
+</script>

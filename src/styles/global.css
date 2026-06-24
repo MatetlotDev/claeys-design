@@ -1,0 +1,387 @@
+@import "tailwindcss";
+
+/* ============================================================
+   CLAEYS DESIGN — premium / awwwards rebuild
+   Monochrome (paper & ink), maximal whitespace, motion-led.
+   ============================================================ */
+@theme {
+  --color-ink: #0b0b0b;
+  --color-ink-soft: #1a1a18;
+  --color-paper: #f3f1ec; /* warm near-white */
+  --color-paper-dim: #e7e3da;
+  --color-muted: #8c877c; /* meta text on paper */
+  --color-line: rgba(11, 11, 11, 0.14);
+  --color-line-ink: rgba(243, 241, 236, 0.16);
+
+  --font-display: "Archivo Variable", system-ui, sans-serif;
+  --font-body: "Inter Variable", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+
+  --text-eyebrow: 0.7rem;
+  --text-brand: clamp(2.6rem, 1rem + 9vw, 11rem);
+  --text-giant: clamp(3.5rem, 1rem + 13vw, 16rem);
+  --text-display: clamp(2.75rem, 1rem + 8vw, 9rem);
+  --text-h1: clamp(2.25rem, 1.2rem + 4.6vw, 5.5rem);
+  --text-h2: clamp(1.9rem, 1.1rem + 3.2vw, 4rem);
+  --text-lead: clamp(1.15rem, 1rem + 0.9vw, 1.9rem);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --container: 88rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  /* Lenis smooth scroll */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 4px;
+  }
+
+  /* Hide native cursor only on precise pointers (custom cursor active) */
+  @media (pointer: fine) {
+    .cursor-ready,
+    .cursor-ready * {
+      cursor: none;
+    }
+  }
+}
+
+/* ---------- Layout helpers ---------- */
+.container-x {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 5rem);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* ---------- Custom cursor ---------- */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  will-change: transform;
+}
+.cursor__dot {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: #fff;
+  transition: width 0.35s var(--ease-out-expo), height 0.35s var(--ease-out-expo),
+    margin 0.35s var(--ease-out-expo);
+}
+.cursor.is-hover .cursor__dot {
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+}
+.cursor__label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  color: #000;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  white-space: nowrap;
+}
+.cursor.is-hover .cursor__label {
+  opacity: 1;
+}
+@media (pointer: coarse) {
+  .cursor {
+    display: none;
+  }
+}
+
+/* ---------- Preloader ---------- */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.preloader__count {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-size: clamp(3rem, 12vw, 11rem);
+  line-height: 1;
+}
+.preloader.is-done {
+  pointer-events: none;
+}
+
+/* ---------- Reveal primitives ---------- */
+.reveal-line {
+  display: block;
+  overflow: hidden;
+}
+.reveal-line > * {
+  display: block;
+  will-change: transform;
+}
+[data-fade] {
+  will-change: opacity, transform;
+}
+
+/* Pre-hide animated elements before JS runs (only when motion is allowed,
+   class is added by an inline head script) to avoid a flash-of-content.
+   NOTE: only opacity is pre-hidden — pre-hiding transform/clip-path in CSS
+   conflicts with GSAP's yPercent / clip-path tweens and stops them, so the
+   line/clip reveals are owned entirely by GSAP (gsap.set in the module). */
+.has-js [data-fade] {
+  opacity: 0;
+}
+
+/* ---------- Marquee (CSS fallback / accent) ---------- */
+.marquee {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+/* ---------- Hero 3D model (Three.js canvas) ---------- */
+.hero-bike {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.hero-bike canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ---------- Persistent brand mark ---------- */
+.brand-mark {
+  position: fixed;
+  left: clamp(1.25rem, 5vw, 5rem);
+  bottom: clamp(1rem, 4vh, 3rem);
+  z-index: 40;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  color: #f3f1ec;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  transform-origin: left bottom;
+  font-size: var(--text-brand);
+}
+
+/* ---------- Work gallery ---------- */
+.gallery-item {
+  display: block;
+}
+.gallery-media {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-paper-dim);
+}
+.gallery-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.35) contrast(1.02);
+  transition: transform 1.1s var(--ease-out-expo),
+    filter 0.8s var(--ease-out-expo);
+  will-change: transform;
+}
+.gallery-item:hover .gallery-media img {
+  transform: scale(1.06);
+  filter: grayscale(0);
+}
+.gallery-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink);
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-out-expo);
+}
+.gallery-item:hover .gallery-veil {
+  opacity: 0.08;
+}
+
+/* link line */
+.line-link {
+  position: relative;
+}
+.line-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s var(--ease-out-expo);
+}
+.line-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ---------- Demo notice banner ---------- */
+.demo-banner {
+  position: fixed;
+  top: clamp(0.75rem, 2vh, 1.25rem);
+  left: 50%;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border: 1px solid rgba(243, 241, 236, 0.14);
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 14px 44px -14px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, 0);
+  animation: demo-banner-in 0.8s var(--ease-out-expo) both;
+}
+.demo-banner__dot {
+  flex-shrink: 0;
+  color: #f0a02c; /* warning amber */
+}
+.demo-banner__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.demo-banner__close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 9999px;
+  background: rgba(243, 241, 236, 0.1);
+  transition: background 0.3s var(--ease-out-expo);
+}
+.demo-banner__close:hover {
+  background: rgba(243, 241, 236, 0.24);
+}
+.demo-banner.is-hidden {
+  opacity: 0;
+  transform: translate(-50%, -130%);
+  transition:
+    opacity 0.45s var(--ease-out-expo),
+    transform 0.45s var(--ease-out-expo);
+  pointer-events: none;
+}
+@keyframes demo-banner-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -130%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+/* below large screens the right-aligned nav nears the centre, so drop the
+   banner just under the header to avoid overlapping the nav links */
+@media (max-width: 1180px) {
+  .demo-banner {
+    top: 4.25rem;
+  }
+}
+@media (max-width: 420px) {
+  .demo-banner {
+    font-size: 0.58rem;
+    letter-spacing: 0.04em;
+    gap: 0.4rem;
+    padding-left: 0.8rem;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .cursor,
+  .preloader {
+    display: none !important;
+  }
+}

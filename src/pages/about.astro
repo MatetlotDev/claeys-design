@@ -1,0 +1,162 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import ContactCTA from "../components/ContactCTA.astro";
+import { site } from "../data/site";
+
+import studioWork from "../assets/work/studio-work.jpg";
+import studioPortrait from "../assets/work/studio-portrait.jpg";
+
+const principles = [
+  {
+    no: "01",
+    title: "Honest materials",
+    text: "Design that doesn't pretend to be something it isn't. The material, the surface and the form tell the same truth.",
+  },
+  {
+    no: "02",
+    title: "Built to be made",
+    text: "Manufacturing sits in the room from the first sketch, so the idea that wins on the wall is the one that ships.",
+  },
+  {
+    no: "03",
+    title: "Details over decoration",
+    text: "Restraint everywhere, precision where it counts. Nothing added that the object doesn't genuinely need.",
+  },
+];
+---
+
+<Base
+  title={`About — ${site.name}`}
+  description="Claeys Design is an independent industrial design studio in Belgium, working at the frontier of art, applied science and technology."
+>
+  <SiteHeader />
+
+  <main id="main">
+    <!-- ===== HERO ===== -->
+    <section id="hero" class="container-x pb-[8vh] pt-[24vh]">
+      <p class="eyebrow" data-fade>About</p>
+      <h1
+        class="mt-8 font-700 tracking-[-0.03em]"
+        style="font-size:var(--text-h1)"
+      >
+        <span class="reveal-line"><span>Independent</span></span>
+        <span class="reveal-line"><span>industrial design,</span></span>
+        <span class="reveal-line"><span>from {site.location}.</span></span>
+      </h1>
+    </section>
+
+    <!-- ===== LEAD IMAGE ===== -->
+    <section class="container-x pb-[12vh]">
+      <div class="gallery-media reveal-clip aspect-[16/9]">
+        <div class="absolute inset-0" data-zoom>
+          <Image
+            src={studioWork}
+            alt="Inside the Claeys Design studio"
+            widths={[600, 1000, 1600, 2000]}
+            sizes="100vw"
+            class="h-full w-full object-cover"
+            loading="eager"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STORY ===== -->
+    <section id="studio" class="container-x pb-[13vh]">
+      <div class="grid gap-10 md:grid-cols-12">
+        <p class="eyebrow md:col-span-3" data-fade>The studio</p>
+        <div class="md:col-span-9">
+          <p
+            class="font-serif leading-[1.1]"
+            style="font-size:clamp(1.7rem,3.2vw,3rem)"
+          >
+            <span class="reveal-line"><span>We work at the frontier of art,</span></span>
+            <span class="reveal-line"
+              ><span><span class="italic">applied science</span> and technology —</span></span
+            >
+            <span class="reveal-line"><span>turning briefs into objects that last.</span></span>
+          </p>
+          <div class="mt-10 grid max-w-3xl gap-6 text-muted md:grid-cols-2">
+            <p data-fade>
+              Claeys Design is a small, independent practice. We partner with
+              makers, start-ups and established brands — moving fluidly between
+              sketch, CAD and physical prototype to give a product a clear point
+              of view and a path to production.
+            </p>
+            <p data-fade>
+              Because the studio is small, the people you meet are the people who
+              do the work. Strategy, design, engineering and brand stay in one
+              continuous conversation, from first idea to launch.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PRINCIPLES ===== -->
+    <section class="container-x pb-[13vh]">
+      <div class="mb-10 grid gap-6 md:grid-cols-12 md:items-end">
+        <p class="eyebrow md:col-span-3" data-fade>How we think</p>
+        <h2
+          class="font-display font-700 tracking-[-0.03em] md:col-span-9"
+          style="font-size:var(--text-h2)"
+          data-fade
+        >
+          A few things we hold to.
+        </h2>
+      </div>
+      <ul class="border-t border-line">
+        {
+          principles.map((p) => (
+            <li
+              class="grid gap-4 border-b border-line py-8 md:grid-cols-12 md:items-baseline md:gap-8"
+              data-fade
+            >
+              <span class="font-mono text-xs text-muted md:col-span-1">{p.no}</span>
+              <h3 class="font-display text-3xl font-700 tracking-tight md:col-span-4 md:text-4xl">
+                {p.title}
+              </h3>
+              <p class="max-w-prose text-muted md:col-span-7">{p.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- ===== PORTRAIT ===== -->
+    <section class="container-x pb-[6vh]">
+      <div class="grid gap-10 md:grid-cols-12 md:items-end">
+        <div class="md:col-span-5">
+          <div class="gallery-media reveal-clip aspect-[4/5]">
+            <div class="absolute inset-0" data-zoom>
+              <Image
+                src={studioPortrait}
+                alt="At work in the studio"
+                widths={[400, 700, 1000]}
+                sizes="(max-width: 768px) 90vw, 42vw"
+                class="h-full w-full object-cover"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-6 md:col-start-7">
+          <p
+            class="font-serif leading-[1.1]"
+            style="font-size:clamp(1.5rem,2.6vw,2.4rem)"
+            data-fade
+          >
+            “The object that wins on the wall should be the same one that ships.”
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <ContactCTA kicker="Say hello" marqueeText="Let's work together" />
+  </main>
+
+  <SiteFooter />
+</Base>

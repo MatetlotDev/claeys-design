@@ -1,0 +1,77 @@
+---
+import { Image } from "astro:assets";
+import type { Project } from "../data/site";
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const isWide = project.span === "wide";
+---
+
+<a
+  href={project.href}
+  target="_blank"
+  rel="noopener"
+  data-reveal
+  class:list={[
+    "group relative block overflow-hidden rounded-sm bg-paper-dim",
+    isWide ? "md:col-span-2" : "",
+  ]}
+  aria-label={`${project.name} — ${project.category}`}
+>
+  <div class:list={["overflow-hidden", isWide ? "aspect-[16/9]" : "aspect-[4/5]"]}>
+    <Image
+      src={project.image}
+      alt={`${project.name} — ${project.category}`}
+      widths={[480, 800, 1200, 1800]}
+      sizes={isWide
+        ? "(max-width: 768px) 100vw, 84vw"
+        : "(max-width: 768px) 100vw, 42vw"}
+      class="h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
+      loading="lazy"
+    />
+    <!-- hover veil -->
+    <div
+      class="pointer-events-none absolute inset-0 bg-ink/0 transition-colors duration-500 group-hover:bg-ink/10"
+    >
+    </div>
+  </div>
+
+  <!-- Meta row -->
+  <div class="flex items-start justify-between gap-4 pt-4">
+    <div>
+      <div class="flex items-center gap-3">
+        <span class="font-mono text-xs text-accent">{project.index}</span>
+        <h3 class="font-display text-2xl font-700 tracking-tight md:text-3xl">
+          {project.name}
+        </h3>
+      </div>
+      <p class="mt-1 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-muted">
+        {project.category}
+      </p>
+    </div>
+
+    <span
+      class="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-ink transition-all duration-500 group-hover:border-ink group-hover:bg-ink group-hover:text-paper"
+      aria-hidden="true"
+    >
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path
+          d="M3 11L11 3M11 3H5M11 3V9"
+          stroke="currentColor"
+          stroke-width="1.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="transition-transform duration-500 group-hover:translate-x-[2px] group-hover:translate-y-[-2px]"
+        ></path>
+      </svg>
+    </span>
+  </div>
+
+  <p
+    class="mt-3 max-w-prose text-sm leading-relaxed text-muted opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+  >
+    {project.blurb}
+  </p>
+</a>

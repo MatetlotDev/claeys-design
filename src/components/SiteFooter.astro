@@ -1,0 +1,38 @@
+---
+import { site } from "../data/site";
+const year = new Date().getFullYear();
+const socials = [
+  { label: "Instagram", href: "https://instagram.com" },
+  { label: "LinkedIn", href: "https://linkedin.com" },
+  { label: "Behance", href: "https://behance.net" },
+];
+---
+
+<footer class="bg-ink text-paper">
+  <div class="container-x flex flex-col gap-8 py-10 md:flex-row md:items-center md:justify-between">
+    <p class="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-paper/50">
+      © {year} {site.name} — {site.location}
+    </p>
+    <nav class="flex flex-wrap gap-6" aria-label="Social">
+      {
+        socials.map((s) => (
+          <a
+            href={s.href}
+            target="_blank"
+            rel="noopener"
+            data-cursor=""
+            class="line-link font-mono text-[0.7rem] uppercase tracking-[0.16em] text-paper/80"
+          >
+            {s.label}
+          </a>
+        ))
+      }
+    </nav>
+    <a
+      href="#top"
+      class="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-paper/80"
+    >
+      Back to top ↑
+    </a>
+  </div>
+</footer>

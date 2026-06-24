@@ -1,0 +1,131 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import WorkList from "../components/WorkList.astro";
+import HeroBike from "../components/HeroBike.astro";
+import ContactCTA from "../components/ContactCTA.astro";
+import { site } from "../data/site";
+
+import studioPortrait from "../assets/work/studio-portrait.jpg";
+---
+
+<Base showPreloader>
+  <span id="top"></span>
+  <SiteHeader />
+
+  <!-- Persistent signature -->
+  <div class="brand-mark" id="brand-mark" aria-hidden="true">
+    Claeys<br />Design
+  </div>
+
+  <main id="main">
+    <!-- ============ HERO ============ -->
+    <section id="hero" class="relative h-svh">
+      <HeroBike />
+      <div
+        class="container-x pointer-events-none absolute inset-x-0 bottom-[clamp(1.25rem,4vh,3rem)]"
+      >
+        <div class="flex justify-end">
+          <span class="eyebrow flex items-center gap-3">
+            <span class="inline-block h-8 w-px bg-ink/30"></span>
+            Scroll
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SLOGAN (appears after first scroll) ============ -->
+    <section id="intro" class="py-[16vh]">
+      <div class="container-x">
+        <p
+          class="max-w-5xl font-serif font-400 leading-[1.04]"
+          style="font-size:clamp(2rem,4.4vw,4.75rem)"
+        >
+          <span class="reveal-line"><span>Designing the objects</span></span>
+          <span class="reveal-line"
+            ><span><span class="italic">that move us</span> — from first sketch</span></span
+          >
+          <span class="reveal-line"><span>to finished object.</span></span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ WORK GALLERY ============ -->
+    <WorkList />
+
+    <!-- ============ STUDIO ============ -->
+    <section id="studio" class="scroll-mt-24 py-[14vh]">
+      <div class="container-x grid gap-[7vh] md:grid-cols-12 md:gap-16">
+        <div class="md:col-span-6 md:self-center">
+          <p class="eyebrow mb-8" data-fade>The Studio</p>
+          <p
+            class="font-serif leading-[1.06]"
+            style="font-size:clamp(1.9rem,3.4vw,3.4rem)"
+          >
+            <span class="reveal-line"><span>A small studio with an</span></span>
+            <span class="reveal-line"
+              ><span class="italic">outsized obsession</span></span
+            >
+            <span class="reveal-line"><span>for the details.</span></span>
+          </p>
+          <p class="mt-10 max-w-md text-muted" data-fade>
+            From {site.location}, we turn a brief into something people want to
+            hold, use and keep — with engineering in the room from day one.
+          </p>
+        </div>
+
+        <div class="md:col-span-4 md:col-start-9 md:self-center">
+          <div class="gallery-media reveal-clip aspect-[4/5]">
+            <div class="absolute inset-0" data-zoom>
+              <Image
+                src={studioPortrait}
+                alt="Inside the Claeys Design studio"
+                widths={[400, 700, 1000]}
+                sizes="(max-width: 768px) 90vw, 34vw"
+                class="h-full w-full object-cover"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <ContactCTA />
+  </main>
+
+  <SiteFooter />
+
+  <script>
+    import gsap from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+    gsap.registerPlugin(ScrollTrigger);
+
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    // Persistent brand: shrink + fade on scroll, never disappears
+    const brand = document.getElementById("brand-mark");
+    if (brand) {
+      if (reduce) {
+        gsap.set(brand, { scale: 0.4, opacity: 0.4 });
+      } else {
+        gsap.to(brand, {
+          scale: 0.34,
+          opacity: 0.32,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#hero",
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+      }
+    }
+  </script>
+</Base>
